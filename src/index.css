@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+
+@theme {
+ --Arial: Arial, Helvetica, sans-serif;
+ --font-sans: Arial, Helvetica, sans-serif;
+ --font-family: Arial, Helvetica, sans-serif;
+
+  --color-primare: #e8c4a8;
+  --color-second: #C6EAFF;
+  --color-div: #39444d;
+  /* --color-div: #6a7b8b; */
+}
+
+html,
+body {
+  background-color: #2e353c;
+  font-family: Arial, Helvetica, sans-serif;
+}
