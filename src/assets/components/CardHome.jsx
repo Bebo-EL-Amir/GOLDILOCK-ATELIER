@@ -1,0 +1,381 @@
+import { useCallback, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { FaLock } from 'react-icons/fa';
+import { useAuth } from '../../context/AuthContext';
+import { fetchCardById, fetchCards } from '../../services/cardsApi';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from './Card';
+import SmartImage from './SmartImage';
+
+function normalizeCard(card, index = 0) {
+  return {
+    id: card.id ?? index,
+    title: card.title ?? '',
+    description: card.description ?? '',
+    imageSrc: card.imageSrc ?? card.image ?? card.imageUrl ?? '',
+    ownerEmail: card.ownerEmail ?? '',
+  };
+}
+
+// Only the signed-in owner of a card is allowed to change it.
+const isCardOwner = (card, user) =>
+  !!user?.email && !!card?.ownerEmail &&
+  user.email.toLowerCase() === card.ownerEmail.toLowerCase();
+
+function OverlayCard({ title, description, imageSrc, imageAlt }) {
+  return (
+    <Card className="group relative aspect-square w-full  overflow-hidden border-0 bg-black/50 py-0 shadow-sm">
+      <CardContent className="h-full w-full">
+        <SmartImage
+          src={imageSrc}
+          alt={imageAlt}
+          className="h-full w-full object-cover opacity-85 transition-all duration-500 ease-out group-hover:scale-110 group-hover:opacity-100"
+        />
+      </CardContent>
+      <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 z-10">
+        <CardHeader className="space-y-1 px-4 pb-3 text-white sm:px-6 sm:pb-4">
+          <CardTitle className="text-lg [text-shadow:0_2px_10px_rgba(0,0,0,0.55)] sm:text-xl">
+            {title}
+          </CardTitle>
+          <p className="line-clamp-3 max-w-sm text-xs leading-5 text-white/80 [text-shadow:0_1px_6px_rgba(0,0,0,0.45)] sm:text-sm">
+            {description}
+          </p>
+        </CardHeader>
+      </div>
+    </Card>
+  );
+}
+
+function CardTile({
+  card,
+  original,
+  isEditing,
+  isBusy,
+  canEdit,
+  ownerLabel,
+  draft,
+  onDraftChange,
+  onStartEdit,
+  onSaveLocal,
+  onCancel,
+  onRevert,
+}) {
+  const isModified = ['title', 'description', 'imageSrc'].some(
+    (field) => card[field] !== original?.[field]
+  );
+
+  return (
+    <div className="relative">
+      <OverlayCard
+        title={card.title}
+        description={card.description}
+        imageSrc={card.imageSrc}
+        imageAlt={card.title || 'card image'}
+      />
+
+      <div className="absolute left-2 top-2 z-20 flex flex-col items-start gap-1">
+        <span
+          className="rounded-full bg-slate-900/75 px-2 py-0.5 text-[10px] font-medium text-slate-100 backdrop-blur-sm"
+          title={card.ownerEmail ? `Owner: ${card.ownerEmail}` : 'No owner assigned'}
+        >
+          {canEdit ? 'Your card' : `Owner: ${ownerLabel}`}
+        </span>
+        {isModified && !isEditing && (
+          <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-slate-900">
+            Edited locally
+          </span>
+        )}
+      </div>
+
+      {isEditing ? (
+        <div className="absolute inset-0 z-30 flex flex-col gap-1.5 rounded-xl bg-slate-950/95 p-3 text-slate-100 backdrop-blur-sm">
+          <label className="text-[11px] text-slate-400" htmlFor={`title-${card.id}`}>
+            Title
+          </label>
+          <input
+            id={`title-${card.id}`}
+            value={draft.title}
+            onChange={(e) => onDraftChange('title', e.target.value)}
+            className="w-full rounded-md border border-white/15 bg-white/10 p-1 text-sm outline-none focus:border-white/40"
+          />
+
+          <label className="text-[11px] text-slate-400" htmlFor={`desc-${card.id}`}>
+            Description
+          </label>
+          <textarea
+            id={`desc-${card.id}`}
+            rows={2}
+            value={draft.description}
+            onChange={(e) => onDraftChange('description', e.target.value)}
+            className="w-full resize-none rounded-md border border-white/15 bg-white/10 p-3 text-sm outline-none focus:border-white/40"
+          />
+
+          <label className="text-[11px] text-slate-400" htmlFor={`image-${card.id}`}>
+            Image URL
+          </label>
+          <input
+            id={`image-${card.id}`}
+            value={draft.imageSrc}
+            onChange={(e) => onDraftChange('imageSrc', e.target.value)}
+            className="w-full rounded-md border border-white/15 bg-white/10 p-1 text-sm outline-none focus:border-white/40"
+          />
+
+          <div className="mt-auto flex flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              onClick={onSaveLocal}
+              className="rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+            >
+              Save locally
+            </button>
+            <button
+              type="button"
+              onClick={onCancel}
+              className="rounded-md border border-white/15 px-3 py-1.5 text-xs transition hover:bg-white/10"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={onRevert}
+              disabled={isBusy}
+              className="rounded-md border border-amber-400/40 px-3 py-1.5 text-xs text-amber-300 transition hover:bg-amber-400/10 disabled:opacity-50"
+            >
+              {isBusy ? 'Loading...' : 'Back to API'}
+            </button>
+          </div>
+        </div>
+      ) : canEdit ? (
+        <button
+          type="button"
+          onClick={onStartEdit}
+          className="absolute right-2 top-2 z-20 rounded-md bg-black/60 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-black/80"
+        >
+          Edit
+        </button>
+      ) : (
+        <button
+          type="button"
+          disabled
+          title="Only the card owner can edit this card"
+          className="absolute right-2 top-2 z-20 flex cursor-not-allowed items-center gap-1 rounded-md bg-black/60 px-2.5 py-1 text-xs font-medium text-slate-300 opacity-70"
+        >
+          <FaLock className="text-[10px]" /> Locked
+        </button>
+      )}
+    </div>
+  );
+}
+
+export default function CardHome() {
+  const { user, allUsers } = useAuth();
+  const [cards, setCards] = useState([]);
+  const [apiCards, setApiCards] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [reloadingAll, setReloadingAll] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [draft, setDraft] = useState({ title: '', description: '', imageSrc: '' });
+
+  const canEditCard = (card) => isCardOwner(card, user);
+
+  const ownerNameFor = (card) => {
+    const email = card?.ownerEmail;
+    if (!email) return 'Unknown';
+    const registered = allUsers.find(
+      (u) => u.email.toLowerCase() === email.toLowerCase()
+    );
+    return registered?.name || email.split('@')[0];
+  };
+
+  // Close the editor if the signed-in user changes to someone who does not
+  // own the card being edited.
+  useEffect(() => {
+    if (editingId === null) return;
+    const activeCard = cards.find((card) => card.id === editingId);
+    if (!isCardOwner(activeCard, user)) setEditingId(null);
+  }, [user, cards, editingId]);
+
+  const loadCards = useCallback(async () => {
+    const data = await fetchCards();
+    const normalized = data.map(normalizeCard);
+    setCards(normalized);
+    setApiCards(normalized.map((card) => ({ ...card })));
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchCards()
+      .then((data) => {
+        if (!active) return;
+        const normalized = data.map(normalizeCard);
+        setCards(normalized);
+        setApiCards(normalized.map((card) => ({ ...card })));
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Unknown error');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Reload whenever a user adds/edits/deletes a card from the addItme page
+  useEffect(() => {
+    const handleUpdate = () => loadCards();
+    window.addEventListener('artspace_cards_updated', handleUpdate);
+    return () => window.removeEventListener('artspace_cards_updated', handleUpdate);
+  }, [loadCards]);
+
+  const startEdit = (card) => {
+    if (!canEditCard(card)) {
+      toast.error('Only the card owner can edit this card');
+      return;
+    }
+    setEditingId(card.id);
+    setDraft({
+      title: card.title,
+      description: card.description,
+      imageSrc: card.imageSrc,
+    });
+  };
+
+  const saveLocal = () => {
+    const target = cards.find((card) => card.id === editingId);
+    if (!canEditCard(target)) {
+      toast.error('Only the card owner can modify this card');
+      setEditingId(null);
+      return;
+    }
+    setCards((prev) =>
+      prev.map((card) => (card.id === editingId ? { ...card, ...draft } : card))
+    );
+    setEditingId(null);
+    toast.success('Changes saved locally — not persisted to the API');
+  };
+
+  const revertCard = async (id) => {
+    const target = cards.find((card) => card.id === id);
+    if (!canEditCard(target)) {
+      toast.error('Only the card owner can restore this card');
+      return;
+    }
+    setBusyId(id);
+    try {
+      const fresh = normalizeCard(await fetchCardById(id));
+      setCards((prev) => prev.map((card) => (card.id === id ? fresh : card)));
+      setApiCards((prev) =>
+        prev.map((card) => (card.id === id ? { ...fresh } : card))
+      );
+      setEditingId((prev) => (prev === id ? null : prev));
+      toast.success('Card restored from the API');
+    } catch (err) {
+      toast.error(err.message || 'Failed to restore the card from the API');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const reloadAll = async () => {
+    setReloadingAll(true);
+    try {
+      await loadCards();
+      setEditingId(null);
+      setError(null);
+      toast.success('All cards reloaded from the API');
+    } catch (err) {
+      toast.error(err.message || 'Failed to load cards');
+    } finally {
+      setReloadingAll(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div
+            key={i}
+            className="aspect-square w-full animate-pulse rounded-md bg-white/10"
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-3 p-10 text-red-400">
+        <p>An error occurred while loading the data: {error}</p>
+        <button
+          type="button"
+          onClick={reloadAll}
+          className="rounded-md border border-red-400/40 px-3 py-1.5 text-sm transition hover:bg-red-400/10"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  if (cards.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 p-16 text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-14 w-14 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <p className="text-lg font-medium text-slate-300">No artwork yet</p>
+        <p className="text-sm text-slate-500">Be the first to share something — click <strong className="text-slate-300">Profile → Add Art</strong></p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
+        <p className="text-sm text-slate-400">
+          You can only edit your own cards.
+        </p>
+        <button
+          type="button"
+          onClick={reloadAll}
+          disabled={reloadingAll}
+          className="shrink-0 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-sm transition hover:bg-white/20 disabled:opacity-50"
+        >
+          {reloadingAll ? 'Loading...' : 'Reload from API'}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {cards.map((card) => (
+          <CardTile
+            key={card.id}
+            card={card}
+            original={apiCards.find((item) => item.id === card.id)}
+            isEditing={editingId === card.id}
+            isBusy={busyId === card.id || reloadingAll}
+            canEdit={canEditCard(card)}
+            ownerLabel={ownerNameFor(card)}
+            draft={draft}
+            onDraftChange={(field, value) =>
+              setDraft((prev) => ({ ...prev, [field]: value }))
+            }
+            onStartEdit={() => startEdit(card)}
+            onSaveLocal={saveLocal}
+            onCancel={() => setEditingId(null)}
+            onRevert={() => revertCard(card.id)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

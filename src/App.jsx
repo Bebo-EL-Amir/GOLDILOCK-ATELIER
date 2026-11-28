@@ -12,6 +12,7 @@ import PageNotFound from "./assets/Pages/PageNotFound";
 import ImageDetails from "./assets/Pages/ImageDetails";
 import NavBar from "./assets/components/NavBar";
 import ChatPage from "./assets/Pages/ChatPage";
+import AddItme from "./assets/Pages/addItme";
 import { AuthProvider } from "./context/AuthContext";
 
 export default function App() {
@@ -39,6 +40,8 @@ export default function App() {
               <Route path="findAnArtist" element={<FindAnArtist />} />
               <Route path="ChatPage" element={<ChatPage />} />
               <Route path="chat" element={<ChatPage />} />
+              <Route path="addItme" element={<AddItme />} />
+              <Route path="add-item" element={<AddItme />} />
             </Route>
             
             <Route path="login" element={<Login />} />

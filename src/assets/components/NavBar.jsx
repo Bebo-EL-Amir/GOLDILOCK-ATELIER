@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { IoIosChatboxes } from 'react-icons/io';
-import { FaSignOutAlt, FaUserCircle } from 'react-icons/fa';
+import { FaImage, FaSignOutAlt, FaUserCircle } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import { getUnreadSummary, subscribeToChatUpdates } from '../../services/chatService';
 import toast from 'react-hot-toast';
@@ -10,6 +10,19 @@ export default function NavBar() {
   const { user, allUsers, logout } = useAuth();
   const navigate = useNavigate();
   const [, setUnreadVersion] = useState(0);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Re-render the badge whenever a message or a read state changes
   useEffect(() => {
@@ -122,25 +135,62 @@ export default function NavBar() {
           />
 
           {user ? (
-            <div className="flex items-center gap-1.5 sm:gap-2 bg-black/10 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-xl border border-black/10">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-tr from-[#38A1C7] to-[#1288e2] flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow flex-shrink-0">
-                {user.name ? user.name.charAt(0).toUpperCase() : <FaUserCircle />}
-              </div>
-              <div className="hidden sm:flex flex-col text-left">
-                <span className="text-xs font-bold text-slate-900 leading-tight truncate max-w-[85px] md:max-w-[120px]">
-                  {user.name}
-                </span>
-                <span className="text-[10px] text-slate-700 leading-none truncate max-w-[85px] md:max-w-[120px]">
-                  {user.email}
-                </span>
-              </div>
+            <div ref={profileRef} className="relative">
+              {/* Profile trigger button */}
               <button
-                onClick={handleLogout}
-                className="p-1 sm:p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-800 hover:text-rose-700 transition-colors cursor-pointer"
-                title="Log out"
+                type="button"
+                onClick={() => setProfileOpen((prev) => !prev)}
+                className="flex items-center gap-1.5 sm:gap-2 bg-black/10 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-xl border border-black/10 hover:bg-black/20 transition-colors"
               >
-                <FaSignOutAlt className="text-xs sm:text-sm" />
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-tr from-[#38A1C7] to-[#1288e2] flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow flex-shrink-0">
+                  {user.name ? user.name.charAt(0).toUpperCase() : <FaUserCircle />}
+                </div>
+                <div className="hidden sm:flex flex-col text-left">
+                  <span className="text-xs font-bold text-slate-900 leading-tight truncate max-w-[85px] md:max-w-[120px]">
+                    {user.name}
+                  </span>
+                  <span className="text-[10px] text-slate-700 leading-none truncate max-w-[85px] md:max-w-[120px]">
+                    {user.email}
+                  </span>
+                </div>
+                <svg className={`w-3 h-3 text-slate-700 transition-transform duration-200 ${profileOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
               </button>
+
+              {/* Dropdown */}
+              {profileOpen && (
+                <div className="absolute right-0 top-full mt-2 w-48 rounded-xl border border-black/10 bg-[#eaf1f7] shadow-xl z-50 overflow-hidden">
+                  {/* User info header */}
+                  <div className="px-4 py-3 border-b border-black/10 bg-black/5">
+                    <p className="text-xs font-bold text-slate-800 truncate">{user.name}</p>
+                    <p className="text-[10px] text-slate-500 truncate">{user.email}</p>
+                  </div>
+
+                  {/* Add Art button */}
+                  <button
+                    type="button"
+                    onClick={() => { setProfileOpen(false); navigate('/addItme'); }}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-[#1288e2]/10 hover:text-[#1288e2] transition-colors font-medium"
+                  >
+                    <FaImage className="text-base text-[#1288e2]" />
+                    Add Art
+                  </button>
+
+                  {/* Divider */}
+                  <div className="border-t border-black/10" />
+
+                  {/* Logout */}
+                  <button
+                    type="button"
+                    onClick={() => { setProfileOpen(false); handleLogout(); }}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-rose-500/10 hover:text-rose-600 transition-colors"
+                  >
+                    <FaSignOutAlt className="text-base" />
+                    Log out
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex items-center gap-1.5 sm:gap-2">
