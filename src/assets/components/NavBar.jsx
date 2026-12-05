@@ -174,7 +174,7 @@ export default function NavBar() {
                     className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-[#1288e2]/10 hover:text-[#1288e2] transition-colors font-medium"
                   >
                     <FaImage className="text-base text-[#1288e2]" />
-                    Add Art
+                    ArtWork
                   </button>
 
                   {/* Divider */}

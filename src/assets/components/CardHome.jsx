@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FaLock } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
-import { fetchCardById, fetchCards } from '../../services/cardsApi';
+import { fetchCardById, fetchCards, updateUserCard } from '../../services/cardsApi';
 import {
   Card,
   CardContent,
@@ -129,9 +129,10 @@ function CardTile({
             <button
               type="button"
               onClick={onSaveLocal}
-              className="rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+              disabled={isBusy}
+              className="rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
             >
-              Save locally
+              {isBusy ? 'Saving...' : 'Save'}
             </button>
             <button
               type="button"
@@ -140,14 +141,14 @@ function CardTile({
             >
               Cancel
             </button>
-            <button
+            {/* <button
               type="button"
               onClick={onRevert}
               disabled={isBusy}
-              className="rounded-md border border-amber-400/40 px-3 py-1.5 text-xs text-amber-300 transition hover:bg-amber-400/10 disabled:opacity-50"
+              className="rounded-md border border-amber-400/40 px-3 py-0.5 text-xs text-amber-300 transition hover:bg-amber-400/10 disabled:opacity-50"
             >
               {isBusy ? 'Loading...' : 'Back to API'}
-            </button>
+            </button> */}
           </div>
         </div>
       ) : canEdit ? (
@@ -249,18 +250,31 @@ export default function CardHome() {
     });
   };
 
-  const saveLocal = () => {
+  const saveLocal = async () => {
     const target = cards.find((card) => card.id === editingId);
     if (!canEditCard(target)) {
       toast.error('Only the card owner can modify this card');
       setEditingId(null);
       return;
     }
-    setCards((prev) =>
-      prev.map((card) => (card.id === editingId ? { ...card, ...draft } : card))
-    );
-    setEditingId(null);
-    toast.success('Changes saved locally — not persisted to the API');
+    setBusyId(editingId);
+    try {
+      const updated = normalizeCard(
+        await updateUserCard(editingId, draft, user.email)
+      );
+      setCards((prev) =>
+        prev.map((card) => (card.id === editingId ? updated : card))
+      );
+      setApiCards((prev) =>
+        prev.map((card) => (card.id === editingId ? { ...updated } : card))
+      );
+      setEditingId(null);
+      toast.success('Changes saved');
+    } catch (err) {
+      toast.error(err.message || 'Failed to save changes');
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const revertCard = async (id) => {
