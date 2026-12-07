@@ -60,8 +60,14 @@ function ImageInput({ value, onChange }) {
   async function handleFileChange(e) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please choose an image file');
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Please choose a valid image (JPG, PNG, WEBP, or GIF)');
+      return;
+    }
+    const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+    if (file.size > MAX_SIZE_BYTES) {
+      toast.error('Image size must be 5 MB or less');
       return;
     }
     try {

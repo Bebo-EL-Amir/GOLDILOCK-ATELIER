@@ -88,14 +88,16 @@ export default function NavBar() {
               />
             </svg>
             <span className="font-bold text-base sm:text-xl text-[#424141] tracking-wide whitespace-nowrap">
-              GOLDILOCK <span className="hidden xs:inline">ATELIER</span>
+             Artmoonbites
             </span>
           </Link>
 
           <nav className="hidden lg:flex items-center gap-1.5 lg:gap-2">
-            <NavLink className={navLinkClass} to="/jobListing">Job Listing</NavLink>
-            <NavLink className={navLinkClass} to="/findAnArtist">Find An Artist</NavLink>
-            <NavLink className={navLinkClass} to="/postAJob">Post A Job</NavLink>
+            {/* <NavLink className={navLinkClass} to="/jobListing">Job Listing</NavLink> */}
+            <NavLink className={navLinkClass} to="/project">Project</NavLink>
+            <NavLink className={navLinkClass} to="/portfolio">Portfolio</NavLink>
+            <NavLink className={navLinkClass} to="/findAnArtist">Find an Artist</NavLink>
+            <NavLink className={navLinkClass} to="/postAJob">Post a Job</NavLink>
             <NavLink
               className={({ isActive }) =>
                 `relative p-2 rounded-lg transition-all duration-300 flex items-center justify-center hover:scale-110 ${
@@ -165,7 +167,7 @@ export default function NavBar() {
                     className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-[#1288e2]/10 hover:text-[#1288e2] transition-colors font-medium"
                   >
                     <FaImage className="text-base text-[#1288e2]" />
-                    ArtWork
+                    Add Artwork
                   </button>
 
                   {/* Divider */}
@@ -219,7 +221,7 @@ export default function NavBar() {
         >
           <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
             <span className="font-bold text-base tracking-wide text-primare">
-              GOLDILOCK ATELIER
+              Artmoonbites
             </span>
             <button
               type="button"

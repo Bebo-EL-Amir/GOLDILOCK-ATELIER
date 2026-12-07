@@ -2,7 +2,7 @@ export const JOBS_DATA = [
   {
     id: 'job-1',
     title: 'Senior 3D Environment Artist',
-    company: 'Goldilock Studio',
+    company: 'Artmoonbites Studio',
     experienceLevel: 'Senior',
     location: 'Remote',
     type: 'Full-time',

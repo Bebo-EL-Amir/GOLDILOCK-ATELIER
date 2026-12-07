@@ -88,7 +88,7 @@ export default function Register() {
   const handleSocialLogin = (provider) => {
     toast.loading(`Connecting with ${provider}...`, { duration: 1000 });
     setTimeout(() => {
-      const email = `${provider.toLowerCase()}user@GOLDILOCK ATELIER.com`;
+      const email = `${provider.toLowerCase()}user@Artmoonbites.com`;
       const name = `${provider} User`;
       registerUser(name, email);
       localStorage.setItem('user_name', name);
@@ -131,8 +131,8 @@ export default function Register() {
               <FaBriefcase className="text-white text-2xl" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-             <span className='block'>GOLDILOCK</span>
-              <span className="text-[#38A1C7] block">ATELIER</span>
+         <span className="text-[#38A1C7]">Art</span><span className='text-logoWhite'>moonbites</span>
+              
             </h1>
             <p className="text-sm text-white mt-1">
               Create your account and start finding creative work

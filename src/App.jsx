@@ -15,6 +15,8 @@ import NavBar from "./assets/components/NavBar";
 import ChatPage from "./assets/Pages/ChatPage";
 import AddItme from "./assets/Pages/addItme";
 import { AuthProvider } from "./context/AuthContext";
+import Project from "./assets/Pages/Project";
+import Portfolio from "./assets/Pages/Portfolio";
 
 export default function App() {
   return (
@@ -35,9 +37,9 @@ export default function App() {
           <Routes>
             <Route path="/" element={<NavBar />}>
               <Route index element={<Home />} />
-              <Route path="jobListing" element={<JobListing />} />
-              <Route path="job/:id" element={<JobDetails />} />
-              <Route path="jobDetails" element={<JobDetails />} />
+              {/* <Route path="jobListing" element={<JobListing />} /> */}
+              <Route path="project" element={<Project/>} />
+              <Route path="portfolio" element={<Portfolio/>} />
               <Route path="ImageDetails" element={<ImageDetails />} />
               <Route path="postAJob" element={<PostAJob />} />
               <Route path="findAnArtist" element={<FindAnArtist />} />

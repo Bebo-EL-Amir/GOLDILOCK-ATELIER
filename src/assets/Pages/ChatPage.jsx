@@ -300,8 +300,7 @@ export default function ChatPage() {
             </div>
 
             <h1 className="text-[22px] sm:text-3xl font-bold tracking-tight text-white">
-              <span className="block">GOLDILOCK</span>
-              <span className="text-[#38A1C7] block">ATELIER CHAT</span>
+              <span className="text-[#38A1C7]">Art</span><span className='text-logoWhite'>moonbites</span>
             </h1>
             <p className="text-xs sm:text-sm text-white mt-1.5 mb-5 sm:mb-6">
               Sign in to start chatting in real-time with artists and collaborators

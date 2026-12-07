@@ -28,7 +28,7 @@ export default function PageNotFound() {
             <FaBriefcase className="text-white text-2xl" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mb-2">
-            ART<span className="text-[#38A1C7]">SPACE</span>
+               <span className="text-[#38A1C7]">Art</span><span className='text-logoWhite'>moonbites</span>
           </h1>
           <h2 className="text-6xl font-extrabold text-[#FFD700] my-4">404</h2>
           <p className="text-lg font-semibold text-white">Page Not Found</p>

@@ -64,7 +64,7 @@ export default function Login() {
   const handleSocialLogin = (provider) => {
     toast.loading(`Connecting with ${provider}...`, { duration: 1000 });
     setTimeout(() => {
-      const email = `${provider.toLowerCase()}user@GOLDILOCK ATELIER.com`;
+      const email = `${provider.toLowerCase()}user@Artmoonbites.com`;
       const name = `${provider} User`;
       login(email, true, name);
       toast.success(`Logged in with ${provider}!`);
@@ -114,9 +114,8 @@ export default function Login() {
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#38A1C7] to-[#1288e2] border-2 border-[#FFD700] shadow-lg shadow-primare/20 mb-3">
               <FaBriefcase className="text-white text-2xl" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              <span className='block'>GOLDILOCK</span>
-              <span className="text-[#38A1C7] block">ATELIER</span>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight ">
+          <span className="text-[#38A1C7]">Art</span><span className='text-logoWhite'>moonbites</span>
             </h1>
             <p className="text-sm text-white mt-1">
               Sign in to access your creative workspace
