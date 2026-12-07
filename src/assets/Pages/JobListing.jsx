@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { FaChevronDown, FaFilter, FaSearch, FaTimes } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
+import {
+  FaBuilding,
+  FaChevronDown,
+  FaClock,
+  FaFilter,
+  FaMapMarkerAlt,
+  FaSearch,
+  FaTimes,
+} from 'react-icons/fa';
+import { JOBS_DATA } from '../../services/jobsData';
 
 
 const FILTER_GROUPS = [
@@ -32,6 +42,7 @@ const INITIAL_FILTERS = Object.fromEntries(
 );
 
 export default function JobListing() {
+  const navigate = useNavigate();
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [searchQuery, setSearchQuery] = useState('');
   const [openKey, setOpenKey] = useState(null);
@@ -67,6 +78,61 @@ export default function JobListing() {
     setSearchQuery('');
     setOpenKey(null);
   };
+
+  // Filter and sort jobs from newest to oldest
+  const filteredJobs = JOBS_DATA.filter((job) => {
+    const query = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !query ||
+      job.title.toLowerCase().includes(query) ||
+      job.company.toLowerCase().includes(query) ||
+      job.description.toLowerCase().includes(query);
+
+    const expSelected = filters['Experience level'] || [];
+    const matchesExp =
+      expSelected.length === 0 || expSelected.includes(job.experienceLevel);
+
+    return matchesSearch && matchesExp;
+  }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const leftJobs = filteredJobs.filter((_, idx) => idx % 2 === 0);
+  const rightJobs = filteredJobs.filter((_, idx) => idx % 2 === 1);
+
+  const renderJobCard = (job) => (
+    <button
+      key={job.id}
+      type="button"
+      onClick={() => navigate(`/job/${job.id}`)}
+      className="w-full text-left rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:border-primare/60 hover:bg-white/10 cursor-pointer"
+    >
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="rounded-full bg-primare/20 px-2.5 py-0.5 text-xs font-semibold text-primare">
+          {job.experienceLevel}
+        </span>
+        <span className="flex items-center gap-1 text-xs text-slate-400">
+          <FaClock className="text-[11px]" />
+          {new Date(job.createdAt).toLocaleDateString()}
+        </span>
+      </div>
+
+      <h3 className="text-base font-bold text-white">{job.title}</h3>
+
+      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-slate-300">
+        <span className="flex items-center gap-1">
+          <FaBuilding className="text-primare" />
+          {job.company}
+        </span>
+        <span className="flex items-center gap-1">
+          <FaMapMarkerAlt className="text-primare" />
+          {job.location}
+        </span>
+      </div>
+
+      <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
+        {job.description}
+      </p>
+    </button>
+  );
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 text-slate-100">
@@ -197,6 +263,22 @@ export default function JobListing() {
           </div>
         </div>
       </div>
+
+      {/* Two-Column Scrollable Job Lists (Newest to Oldest) */}
+      {filteredJobs.length === 0 ? (
+        <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-10 text-center text-sm text-slate-400">
+          No jobs match your current filters.
+        </div>
+      ) : (
+        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="max-h-[65vh] space-y-3 overflow-y-auto pr-1">
+            {leftJobs.map(renderJobCard)}
+          </div>
+          <div className="max-h-[65vh] space-y-3 overflow-y-auto pr-1">
+            {rightJobs.map(renderJobCard)}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

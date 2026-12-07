@@ -1,0 +1,107 @@
+export const JOBS_DATA = [
+  {
+    id: 'job-1',
+    title: 'Senior 3D Environment Artist',
+    company: 'Goldilock Studio',
+    experienceLevel: 'Senior',
+    location: 'Remote',
+    type: 'Full-time',
+    salary: '$3,500 - $5,000 / mo',
+    createdAt: '2026-12-07T18:00:00Z',
+    description:
+      'We are looking for a Senior 3D Environment Artist to craft immersive, stylized game worlds and architectural scenes from concept to final lighting.',
+    requirements: [
+      '5+ years of experience in 3D environment modeling and texturing',
+      'Proficiency in Blender or Maya, Substance Painter, and Unreal Engine 5',
+      'Strong understanding of lighting, composition, and modular level design',
+      'Portfolio showcasing shipped or high-quality environment art',
+    ],
+  },
+  {
+    id: 'job-2',
+    title: 'Junior Concept Artist',
+    company: 'Nile Digital Arts',
+    experienceLevel: 'Junior',
+    location: 'Cairo, Egypt (Hybrid)',
+    type: 'Full-time',
+    salary: '$800 - $1,200 / mo',
+    createdAt: '2026-12-07T14:30:00Z',
+    description:
+      'Join our concept team to sketch characters, props, and mood boards for upcoming animated shorts and indie games.',
+    requirements: [
+      '1+ year of experience or strong student/freelance portfolio',
+      'Solid foundation in anatomy, perspective, and color theory',
+      'Proficiency in Photoshop, Procreate, or Clip Studio Paint',
+      'Ability to iterate quickly based on art director feedback',
+    ],
+  },
+  {
+    id: 'job-3',
+    title: 'Middle UI/UX Designer for Creative Tools',
+    company: 'Atelier Labs',
+    experienceLevel: 'Middle',
+    location: 'Remote',
+    type: 'Contract',
+    salary: '$2,000 - $2,800 / mo',
+    createdAt: '2026-12-06T16:00:00Z',
+    description:
+      'Design intuitive workflows, dark-mode interfaces, and interactive canvas controls for our web-based creative platform.',
+    requirements: [
+      '2-4 years of product/UI design experience',
+      'Strong Figma skills and experience maintaining design systems',
+      'Understanding of responsive layouts and accessibility',
+      'Experience designing creative or SaaS web applications is a plus',
+    ],
+  },
+  {
+    id: 'job-4',
+    title: 'Middle Motion Graphics Designer',
+    company: 'Prism Media',
+    experienceLevel: 'Middle',
+    location: 'Dubai, UAE (Remote)',
+    type: 'Part-time',
+    salary: '$1,500 - $2,200 / mo',
+    createdAt: '2026-12-05T11:20:00Z',
+    description:
+      'Create engaging 2D/3D motion graphics, title sequences, and social media reels for international art and tech brands.',
+    requirements: [
+      '3+ years using After Effects and Cinema 4D or Blender',
+      'Strong sense of timing, typography, and visual storytelling',
+      'Ability to deliver clean, organized project files on tight deadlines',
+    ],
+  },
+  {
+    id: 'job-5',
+    title: 'Senior Character Illustrator',
+    company: 'Mythos Interactive',
+    experienceLevel: 'Senior',
+    location: 'Remote',
+    type: 'Full-time',
+    salary: '$3,200 - $4,500 / mo',
+    createdAt: '2026-12-04T09:15:00Z',
+    description:
+      'Lead character illustration for our flagship fantasy card game, defining visual style and mentoring junior illustrators.',
+    requirements: [
+      '5+ years of professional illustration experience in games or publishing',
+      'Mastery of dynamic posing, rendering, and expressive character design',
+      'Experience reviewing and giving constructive feedback to a team',
+    ],
+  },
+  {
+    id: 'job-6',
+    title: 'Junior 2D Game Animator',
+    company: 'PixelCraft Studio',
+    experienceLevel: 'Junior',
+    location: 'Alexandria, Egypt',
+    type: 'Full-time',
+    salary: '$700 - $1,100 / mo',
+    createdAt: '2026-12-03T10:00:00Z',
+    description:
+      'Bring 2D characters and UI elements to life using Spine 2D and frame-by-frame animation for mobile games.',
+    requirements: [
+      'Familiarity with Spine 2D, DragonBones, or After Effects',
+      'Understanding of the 12 principles of animation',
+      'Good communication skills and passion for 2D games',
+    ],
+  },
+];

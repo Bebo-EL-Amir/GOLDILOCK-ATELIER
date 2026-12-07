@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import Home from "./assets/Pages/Home";
 import JobListing from "./assets/Pages/JobListing";
+import JobDetails from "./assets/Pages/JobDetails";
 import PostAJob from "./assets/Pages/PostAJob";
 import FindAnArtist from "./assets/Pages/FindAnArtist";
 import Login from "./assets/Pages/Login";
@@ -35,6 +36,8 @@ export default function App() {
             <Route path="/" element={<NavBar />}>
               <Route index element={<Home />} />
               <Route path="jobListing" element={<JobListing />} />
+              <Route path="job/:id" element={<JobDetails />} />
+              <Route path="jobDetails" element={<JobDetails />} />
               <Route path="ImageDetails" element={<ImageDetails />} />
               <Route path="postAJob" element={<PostAJob />} />
               <Route path="findAnArtist" element={<FindAnArtist />} />
