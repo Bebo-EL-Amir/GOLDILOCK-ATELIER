@@ -17,7 +17,7 @@ const FILTER_GROUPS = [
   {
     key: 'Industry',
     label: 'Industry',
-    options: ['Advertising/Marketing', 'Aerospace', 'Animation', 'ArchViz', 'AR/VR', 'Asset creation', 'Automotive', 'Board Games', 'Education', 'Events', 'Fashion Design', 'Film/TV', 'Gambling','Games','Medical Visualization','Metaverse','Product Design','Publishing','Social Media','Software Development','Other'],
+    options: ['Advertising/Marketing', 'Aerospace', 'Animation', 'ArchViz', 'AR/VR', 'Asset creation', 'Automotive', 'Board Games', 'Education', 'Events', 'Fashion Design', 'Film/TV','Games','Metaverse','Product Design','Publishing','Social Media','Software Development','Other'],
   },
 
     {

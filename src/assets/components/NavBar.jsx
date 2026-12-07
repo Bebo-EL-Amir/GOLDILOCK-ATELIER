@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { IoIosChatboxes } from 'react-icons/io';
-import { FaImage, FaSignOutAlt, FaUserCircle } from 'react-icons/fa';
+import { FaImage, FaSignOutAlt, FaTimes, FaUserCircle } from 'react-icons/fa';
+import { FaListUl } from 'react-icons/fa6';
 import { useAuth } from '../../context/AuthContext';
 import { getUnreadSummary, subscribeToChatUpdates } from '../../services/chatService';
 import toast from 'react-hot-toast';
@@ -11,6 +12,7 @@ export default function NavBar() {
   const navigate = useNavigate();
   const [, setUnreadVersion] = useState(0);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const profileRef = useRef(null);
 
   // Close dropdown when clicking outside
@@ -62,6 +64,16 @@ export default function NavBar() {
     <div className="w-full h-screen max-h-screen !h-dvh !max-h-dvh flex flex-col bg-[#2e353c] text-[#424141] overflow-hidden">
       <header className="w-full h-[64px] sm:h-[68px] flex-shrink-0 flex gap-2 sm:gap-4 justify-between items-center bg-gradient-to-r from-primare to-second p-2.5 px-3 sm:px-6 text-[18px] shadow-lg z-40">
         <div className="flex items-center gap-3 sm:gap-6 min-w-0">
+          {/* Mobile & Tablet Menu Icon */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+            className="lg:hidden p-2 rounded-lg text-[#2c3e50] hover:bg-second/40 transition-colors cursor-pointer"
+          >
+            <FaListUl className="text-xl" />
+          </button>
+
           <Link to="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity flex-shrink-0">
             <svg
               className="text-[#3fa3dd] w-7 h-7 sm:w-8 sm:h-8 drop-shadow"
@@ -80,7 +92,7 @@ export default function NavBar() {
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1.5 lg:gap-2">
+          <nav className="hidden lg:flex items-center gap-1.5 lg:gap-2">
             <NavLink className={navLinkClass} to="/jobListing">Job Listing</NavLink>
             <NavLink className={navLinkClass} to="/findAnArtist">Find An Artist</NavLink>
             <NavLink className={navLinkClass} to="/postAJob">Post A Job</NavLink>
@@ -107,27 +119,6 @@ export default function NavBar() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-          {/* Mobile Chat Icon */}
-          <NavLink
-            to="/ChatPage"
-            className={({ isActive }) =>
-              `md:hidden relative p-1.5 rounded-lg transition-colors flex items-center justify-center ${
-                isActive ? 'bg-second/70 text-[#1e293b]' : 'text-[#2c3e50] hover:bg-second/40'
-              }`
-            }
-            title="Open Chat"
-          >
-            <IoIosChatboxes className="text-2xl" />
-            {unreadChats > 0 && (
-              <span
-                className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 bg-[#FFD700] text-[#2e353c] text-[10px] font-bold leading-none rounded-full border border-white flex items-center justify-center shadow"
-                title={`${unreadChats} unread ${unreadChats === 1 ? 'chat' : 'chats'}`}
-              >
-                {unreadChats > 9 ? '9+' : unreadChats}
-              </span>
-            )}
-          </NavLink>
-
           <input
             className="hidden lg:block bg-primare/50 border border-primare/70 placeholder-[#424141]/70 text-[#424141] rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFD700] w-36 xl:w-48"
             type="search"
@@ -207,6 +198,95 @@ export default function NavBar() {
           )}
         </div>
       </header>
+
+      {/* Mobile & Tablet Left Slide-Out Menu */}
+      <div
+        className={`fixed inset-0 z-50 lg:hidden transition-opacity duration-300 ${
+          mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        {/* Backdrop */}
+        <div
+          onClick={() => setMobileMenuOpen(false)}
+          className="absolute inset-0 bg-black/60 backdrop-blur-xs"
+        />
+
+        {/* Left Drawer */}
+        <aside
+          className={`relative z-10 flex h-full w-64 flex-col bg-[#232930] text-slate-100 shadow-2xl transition-transform duration-300 ease-out ${
+            mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+            <span className="font-bold text-base tracking-wide text-primare">
+              GOLDILOCK ATELIER
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close menu"
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
+            >
+              <FaTimes />
+            </button>
+          </div>
+
+          <nav className="flex flex-col gap-1.5 p-3">
+            <NavLink
+              to="/jobListing"
+              onClick={() => setMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
+                  isActive ? 'bg-primare/20 text-primare font-semibold' : 'text-slate-200 hover:bg-white/10'
+                }`
+              }
+            >
+              Job Listing
+            </NavLink>
+            <NavLink
+              to="/findAnArtist"
+              onClick={() => setMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
+                  isActive ? 'bg-primare/20 text-primare font-semibold' : 'text-slate-200 hover:bg-white/10'
+                }`
+              }
+            >
+              Find An Artist
+            </NavLink>
+            <NavLink
+              to="/postAJob"
+              onClick={() => setMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
+                  isActive ? 'bg-primare/20 text-primare font-semibold' : 'text-slate-200 hover:bg-white/10'
+                }`
+              }
+            >
+              Post A Job
+            </NavLink>
+            <NavLink
+              to="/ChatPage"
+              onClick={() => setMobileMenuOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
+                  isActive ? 'bg-primare/20 text-primare font-semibold' : 'text-slate-200 hover:bg-white/10'
+                }`
+              }
+            >
+              <span className="flex items-center gap-2">
+                <IoIosChatboxes className="text-lg" />
+                Chat
+              </span>
+              {unreadChats > 0 && (
+                <span className="min-w-[20px] h-[20px] px-1.5 bg-[#FFD700] text-[#2e353c] text-[11px] font-bold rounded-full flex items-center justify-center">
+                  {unreadChats > 9 ? '9+' : unreadChats}
+                </span>
+              )}
+            </NavLink>
+          </nav>
+        </aside>
+      </div>
 
       {/* Outlet renders child routes like Home, JobListing, ChatPage, etc. */}
       <main className="flex-1 w-full min-h-0 overflow-y-auto flex flex-col">
